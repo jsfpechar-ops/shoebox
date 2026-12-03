@@ -12,6 +12,7 @@ Add the money and tax cases to `testdata/validation-vectors-v1.json`: VAT per ra
 
 - Framework from 0132: `packages/validation/test/vectors/{base,families,build}.ts` and `test/validation-vectors.test.ts`. A family is `{ name, keys, cases }`; the test fails if a family's cases never produce one of its `keys`. `base()` is a clean invoice (21 % line 1000.00 / 210.00, gross 1210.00, totals.vat 210.00, supplier 25596641 / CZ25596641 / CZ, buyer = ORG 00006947 / CZ00006947, today 2026-10-19). `omit(input, ...keys)` removes top-level keys.
 - Behaviour the cases probe (from `packages/validation/src/proto-checks/checks.ts`, read only): rate must match `/^\d+(\.\d+)?$/`; a rate is "known" when `Money.parse(rate).toFixed2()` equals one of `0`, reduced, standard for the issue date (else today); VAT per line = `round2(base × rate / 100)`, exact → pass, within 0.01 → warn, else fail; sum of bases + VAT vs gross: exact pass, within 1.00 (in the document currency) warn, else fail; unknown currency falls back to CZK.
+- **Update (2026-12-03, after TS fixes 0255 and 0256 merge):** the vat_sum tolerance is 1.00 CZK for CZK documents (one cent for other currencies, TODO(decision-XX)), and a VAT rate must equal a listed rate exactly (no rounding to two decimals). Where the line above says otherwise, this note wins; the vectors are generated after those fixes.
 - Synthetic values only (hard rule 4).
 
 ## 3. Files

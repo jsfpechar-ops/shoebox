@@ -33,3 +33,16 @@ Dependencies (rule 7, one decisions line each): pgx, golang-jwt/jwt/v5, openapi-
 Data and behaviour: shadow copy of extraction data for 14 days; G3 thresholds; no live model call in G3; reprocess edges in 0182; Email Worker stays TypeScript; `app_api` role and `API_DATABASE_URL`; strict 2-decimal amounts in Go; storagePath vs signed URL; server-to-server only (no CORS).
 Tax-math fixes in TypeScript first (recommended): VAT-sum tolerance in document currency vs CZK; rate "21.004" accepted as 21 % but computed at 21.004 %; move turnover exclusions into rule key `vat.registration_turnover_policy`.
 Other: record golden LLM cassettes (needs an Anthropic key; blocks G2); drop Gemini adapter; English repair notes; G2 tolerance zero; vendor ISDOC XSD; currency list wider than CZK/EUR.
+
+## TypeScript fixes first (wave 0b, owner approved 2026-12-03)
+
+Four TypeScript-only defect fixes, each Opus, risk HIGH. They run after or alongside wave 0 and **must merge before waves 2-3 generate conformance vectors**, so the vectors do not freeze the bugs.
+
+| Brief | Fix | Must merge before |
+|---|---|---|
+| 0254 | Org check (`select … for update`) in `saveDocumentReading` + cross-tenant tests | 0213 |
+| 0255 | `vat_sum` tolerance 1.00 CZK; foreign currency one cent, `TODO(decision-XX)` | 0130-0134 |
+| 0256 | VAT rate must equal a `vat.rates` value exactly; VAT computed at that rate | 0130-0134 (after 0255, same file) |
+| 0257 | Seed `vat.registration_turnover_policy` (2025, 2026); `totals.ts` reads it | 0103, 0115 |
+
+After each merge, regenerate any TypeScript vector or snapshot file that already exists (none at 7d3477a). Briefs written earlier still describe the old behaviour and need a one-line refresh before they run: 0133 §2 (tolerance "in the document currency", rate key by `toFixed2`, case `vat: rate 21.004 keys to 21`) and 0213 §2 ("the TS function has the same gap"). Count is now 125 briefs.
