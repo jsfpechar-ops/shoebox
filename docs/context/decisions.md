@@ -43,3 +43,4 @@ Format: `- YYYY-MM-DD [area] decision. Reason. (who)`
 - 2026-10-25 [i18n] UI in English for now to save tokens; `en.json` defines the keys and is the default locale; `cs.json` kept dormant (partial, falls back to English) until Josef asks for Czech again. Brief 0050. (owner)
 - 2026-10-25 [onboarding] `/vitejte`: IČO, ARES fills the rest, ≤ 3 chip steps (0060–0064). (owner)
 - 2026-12-03 [stack] Backend moves to Go, web stays TypeScript/React; Phase 1 proven in TS first (gate G0); ADR-001 superseded after gate G1. Plan: docs/tasks/go-migration-plan.md. Go deps: shopspring/decimal, pgx, OpenAPI codegen (versions pinned in the briefs). decisions.md lint cap raised 2200→3000. (owner)
+- 2026-12-03 [workflow] Briefs for critical work (money, tax, law, RLS, auth) may name 'Executor: Opus 5.5 (reason: critical)'; Opus also authors those briefs. Other briefs stay Haiku, Sonnet when escalated. Same 100k-token cap. (owner)
