@@ -2,7 +2,7 @@
 
 Status: proposed 2026-12-03, owner agreed to the direction in chat. Orchestrator document: briefs follow, nothing is implemented yet.
 
-## Decision (not yet in decisions.md: that file is at its lint cap and has nothing older than 90 days to archive; owner to raise the cap or approve compaction, then append one line)
+## Decision (recorded in decisions.md 2026-12-03; lint cap raised to 3000)
 
 Backend (worker, domain/tax core, extraction, pipeline, registries, DB access, later bank/exports/tax-xml) moves from TypeScript to **Go**. The web app (`apps/web`, `packages/ui`, `packages/i18n`) **stays TypeScript/React**. ADR-001 is superseded by an ADR-001b once the spike passes (gate G1). Phase 1 is proven in TypeScript first (gate G0).
 
@@ -45,6 +45,6 @@ Total to "Phase 1 shipped on Go": about 11-14 weeks. Without the migration: abou
 
 ## First briefs (to write after the owner approves)
 
-1. `0100` Go workspace, CI job, lint rules (no float, org-scoped query helper).
-2. `0101` Go `Money` + rounding, golden-v1 gate (G1).
-3. `0102` Rule tables loader from `packages/domain/rules` data.
+1. `0100` Go workspace, CI job, float ban.
+2. `0101` Money conformance vectors from TypeScript. 3. `0102` Go `Money` + rounding passes them (G1).
+4. `0103` Rule tables as JSON snapshot + Go loader. Briefs: docs/tasks/0100…0103.

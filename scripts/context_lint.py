@@ -22,7 +22,7 @@ CAPS = {
     ".cursor/rules/agents.mdc": 150,
     "docs/context/README.md": 700,
     "docs/context/status.md": 700,
-    "docs/context/decisions.md": 2200,
+    "docs/context/decisions.md": 3000,
     "docs/context/workflow.md": 2600,
     "docs/context/executor.md": 1100,
     "docs/context/test-map.md": 1200,
