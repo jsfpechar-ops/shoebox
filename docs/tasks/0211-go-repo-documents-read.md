@@ -1,7 +1,7 @@
 # 0211: Go repository: Inbox list and document detail (reads)
 
 Status: todo
-Ticket: GO-DB-12 | Depends on: 0203, 0208 | Base commit: 0c9c758 | Branch: task/0211-go-repo-documents-read | PR base: main
+Ticket: GO-DB-12 | Depends on: 0203, 0113 | Base commit: 0c9c758 | Branch: task/0211-go-repo-documents-read | PR base: main
 Executor: Haiku 5.5 | Fits one session: 30 tool calls, 60k tokens
 
 ## 1. Objective

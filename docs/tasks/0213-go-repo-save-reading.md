@@ -38,8 +38,8 @@ No other file may change.
 1. `save.go`:
    ```go
    type ReadingPatch struct {
-   	Class             dbenum.DocumentClass
-   	TaxDocStatus      dbenum.TaxDocStatus // full_tax_document | not_tax_document | unknown only
+   	Class             enums.DocumentClass
+   	TaxDocStatus      enums.TaxDocStatus // full_tax_document | not_tax_document | unknown only
    	PartnerSnapshot   map[string]*string
    	BuyerSnapshot     map[string]*string
    	DocumentNumber    *string
@@ -51,12 +51,12 @@ No other file may change.
    	PayToAccount      map[string]*string
    	IsPaidPerDocument *bool
    }
-   type VatRow struct{ RateType dbenum.VatRateType; RatePct, Base, Vat string }
+   type VatRow struct{ RateType enums.VatRateType; RatePct, Base, Vat string }
    type Field struct{ Key, ValueText string }
    type CheckRow struct {
    	RuleID      string
    	RuleVersion int
-   	Severity    dbenum.Severity // blocking | warning
+   	Severity    enums.Severity // blocking | warning
    	Params      json.RawMessage
    }
    type Run struct {
@@ -65,7 +65,7 @@ No other file may change.
    }
    type ReadingWrite struct {
    	DocumentID  string
-   	Status      dbenum.DocumentStatus // ready | needs_review | supporting
+   	Status      enums.DocumentStatus // ready | needs_review | supporting
    	Patch       ReadingPatch
    	VatSummary  []VatRow
    	Fields      []Field

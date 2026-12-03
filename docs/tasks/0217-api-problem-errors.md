@@ -1,7 +1,7 @@
 # 0217: API error model: `application/problem+json` with stable codes
 
 Status: todo
-Ticket: GO-API-02 | Depends on: 0216, 0201 | Base commit: 0c9c758 | Branch: task/0217-api-problem-errors | PR base: main
+Ticket: GO-API-02 | Depends on: 0216, 0203 | Base commit: 0c9c758 | Branch: task/0217-api-problem-errors | PR base: main
 Executor: Haiku 5.5 | Fits one session: 30 tool calls, 60k tokens
 
 ## 1. Objective

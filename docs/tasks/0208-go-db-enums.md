@@ -1,66 +1,57 @@
-# 0208: Go database enums with a parity test against `pg_enum`
+# 0208: Go enums match the live database (`pg_enum` parity test)
 
 Status: todo
-Ticket: GO-DB-09 | Depends on: 0200 | Base commit: 0c9c758 | Branch: task/0208-go-db-enums | PR base: main
+Ticket: GO-DB-09 | Depends on: 0113, 0200 | Base commit: 0c9c758 | Branch: task/0208-go-db-enums | PR base: main
 Executor: Haiku 5.5 | Fits one session: 30 tool calls, 60k tokens
 
 ## 1. Objective
 
-Give Go typed constants for the Postgres enums the repositories use, and a catalog of every enum's values that a DB test compares with `pg_enum`. A new or changed enum value then fails Go CI until Go knows it (rule 5: names are canonical in 04/05).
+Add one DB test that compares the Go enum package (`backend/internal/enums`, brief 0113) with the enum types of the migrated database. 0113 checks Go against the text of `0001_enums.sql`; this test also catches a value added by any later migration (`alter type ... add value`), so a Go repository can never write a value Postgres does not know or miss one it does (rule 5).
 
 ## 2. Context
 
-- Source: `packages/db/migrations/0001_enums.sql` (read it; 27 `create type ... as enum` lines). Also grep later migrations: `grep -n "create type\|alter type" packages/db/migrations/*.sql` and include every enum you find.
-- TS twin: `packages/db/test/enums-parity.test.ts` compares `packages/db/src/schema/enums.ts` with the domain. Go compares with the database itself.
-- Package name `dbenum` (domain enums may be ported elsewhere; this package is the DB-facing copy).
-- Typed constants needed now (type name = Go-cased enum name, constant = type name + Go-cased value, e.g. `MemberRoleOwner MemberRole = "owner"`): `member_role`, `document_status`, `document_class`, `severity`, `validation_state`, `vat_rate_type`, `field_source`, `vat_status`, `vat_period`, `tax_regime`, `tax_doc_status`, `direction`. The other enums appear only in `Catalog`.
+- 0113 API (verbatim from its brief): `func Names() []string` ("the 25 SQL enum type names in 05 order"), `func Values(name string) ([]string, bool)` ("the values of the named enum in order"), `func IsValue(name, value string) bool`.
+- Repositories in this range (0210–0215, 0222) use those types (`enums.MemberRole`, `enums.DocumentStatus`, …); there is no second Go enum package.
+- `dbtest.Open`, `dbtest.Query1` (0200/0201). `backend/internal/db/dbtest` is importable from any package under `backend/` (Go internal rule: the parent of `internal` is `backend/`).
+- Query for the live catalog (service role), one JSON text value:
+  ```sql
+  select json_object_agg(typname, vals order by typname)::text from (
+    select t.typname::text as typname, json_agg(e.enumlabel order by e.enumsortorder) as vals
+    from pg_type t join pg_enum e on e.enumtypid = t.oid join pg_namespace n on n.oid = t.typnamespace
+    where n.nspname = 'public' group by t.typname) x
+  ```
 
 ## 3. Files
 
 | Path | Action | What |
 |---|---|---|
-| backend/internal/db/dbenum/dbenum.go | create | types, constants, Catalog, Valid |
-| backend/internal/db/dbenum/dbenum_unit_test.go | create | no tag |
-| backend/internal/db/dbenum/dbenum_test.go | create | `//go:build dbtest` |
+| backend/internal/enums/enums_db_test.go | create | `//go:build dbtest`, package `enums_test` |
 
 No other file may change.
 
 ## 4. Steps
 
-1. `dbenum.go`:
-   ```go
-   // Package dbenum mirrors the Postgres enum types (packages/db/migrations/0001_enums.sql and later).
-   package dbenum
-
-   type MemberRole string // ... one type per enum listed in §2, each with all its constants
-
-   // Catalog holds every Postgres enum type of schema public with its values in declaration order.
-   var Catalog = map[string][]string{ "vat_status": {"neplatce", "identifikovana_osoba", "platce"}, /* ... all */ }
-
-   // Valid reports whether value belongs to the enum type (false for an unknown type).
-   func Valid(typeName, value string) bool
-   ```
-   Each typed constant set must equal its `Catalog` entry (unit test checks).
-2. `dbenum_unit_test.go`: for each of the 12 typed enums, a slice of its constants equals `Catalog[<name>]` in order; `Valid("member_role", "owner")` true; `Valid("member_role", "admin")` false; `Valid("nope", "x")` false.
-3. `dbenum_test.go` (package `dbenum_test`, tag `dbtest`): open `dbtest.Open(t)`; read, as the service role through `dbtest` (add nothing to dbtest: use `dbtest.Query1` with `select json_object_agg(typname, vals)::text from (select t.typname::text, json_agg(e.enumlabel order by e.enumsortorder) vals from pg_type t join pg_enum e on e.enumtypid = t.oid join pg_namespace n on n.oid = t.typnamespace where n.nspname = 'public' group by t.typname) x`); unmarshal into `map[string][]string`; require `reflect.DeepEqual` with `Catalog`, and on failure print the first differing type.
-4. Run §6.
+1. Create `enums_db_test.go` with one test `TestEnumsMatchTheDatabase`: run the query through `dbtest.Query1(t, dbtest.Open(t), q)`, `json.Unmarshal` into `map[string][]string`; build the Go side from `enums.Names()` and `enums.Values`; fail with one line per difference: a DB type Go lacks, a Go type the DB lacks, or a value list that differs (print both lists). Order of values matters (Postgres sorts enums by declaration).
+2. Prove it bites (do not commit): temporarily append `"x"` to the Go-side list of `member_role` inside the test before comparing, run §6 command 2, see FAIL naming `member_role`, revert. (Never `alter type` the test database: an added enum value cannot be removed.)
+3. Run §6.
 
 ## 5. Do not touch
 
-Migrations, `packages/`. Rule 5: never invent a value; copy from the SQL.
+`backend/internal/enums/enums.go` and its own test (0113), migrations. Rule 5: if the DB and Go differ, STOP and report; do not edit either side.
 
 ## 6. Commands
 
-1. `cd backend && go test ./internal/db/dbenum/ 2>&1 | tail -30`
-2. Local DB per the test-map row `backend/internal/db`, then `cd backend && go test -tags dbtest -count=1 ./internal/db/dbenum/ 2>&1 | tail -30` → ok
+1. Local DB per the test-map row `backend/internal/db` (local-pg.sh start, export DATABASE_URL, `pnpm db:migrate`)
+2. `cd backend && go test -tags dbtest -count=1 ./internal/enums/ 2>&1 | tail -30` → ok
+3. `cd backend && go test ./internal/enums/ ./internal/dbimports/ 2>&1 | tail -30` → ok (untagged run skips the file)
 
 ## 7. Acceptance
 
-- [ ] Unit and DB parity tests pass; the report lists the number of enum types (expected 27 unless a later migration adds one)
+- [ ] The parity test passes and failed once on the temporary probe (output in the report); type count in the report (25 at this base)
 
 ## 8. Stop and ask
 
-Stop if: the DB has an enum not in any migration file you read; a test fails twice; 25 tool calls.
+Stop if: 0113 is not merged (`backend/internal/enums` missing); the DB and Go differ; 25 tool calls.
 
 ## 9. Report
 
@@ -68,7 +59,7 @@ Stop if: the DB has an enum not in any migration file you read; a test fails twi
 
 ## Risk list
 
-`backend/internal/db/dbenum/dbenum.go` (canonical names).
+None beyond the test (it guards canonical names).
 
 ## Owner steps
 

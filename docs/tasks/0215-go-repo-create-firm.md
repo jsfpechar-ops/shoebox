@@ -1,7 +1,7 @@
 # 0215: Go repository: create the user's firm (`public.create_firm`)
 
 Status: todo
-Ticket: GO-DB-16 | Depends on: 0203, 0208 | Base commit: 0c9c758 | Branch: task/0215-go-repo-create-firm | PR base: main
+Ticket: GO-DB-16 | Depends on: 0203, 0113 | Base commit: 0c9c758 | Branch: task/0215-go-repo-create-firm | PR base: main
 Executor: Opus 5.5 (reason: critical, RLS/auth/tenant isolation: creates a tenant and its owner) | Fits one session: 30 tool calls, 60k tokens
 
 ## 1. Objective
@@ -65,9 +65,9 @@ No other file may change.
    	Name             string             `json:"name"`
    	ICO              string             `json:"ico"`
    	DIC              *string            `json:"dic,omitempty"`
-   	VatStatus        dbenum.VatStatus   `json:"vat_status"`
-   	VatPeriod        *dbenum.VatPeriod  `json:"vat_period,omitempty"`
-   	TaxRegime        dbenum.TaxRegime   `json:"tax_regime"`
+   	VatStatus        enums.VatStatus   `json:"vat_status"`
+   	VatPeriod        *enums.VatPeriod  `json:"vat_period,omitempty"`
+   	TaxRegime        enums.TaxRegime   `json:"tax_regime"`
    	PausalRate       *int               `json:"pausal_rate,omitempty"`
    	PausalDanBand    *int               `json:"pausal_dan_band,omitempty"`
    	ValidFrom        string             `json:"valid_from"`

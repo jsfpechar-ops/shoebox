@@ -1,7 +1,7 @@
 # 0212: Go repository: document reading, part 1 (load, status, failed read)
 
 Status: todo
-Ticket: GO-DB-13 | Depends on: 0201, 0208 | Base commit: 0c9c758 | Branch: task/0212-go-repo-reading-status | PR base: main
+Ticket: GO-DB-13 | Depends on: 0201, 0113 | Base commit: 0c9c758 | Branch: task/0212-go-repo-reading-status | PR base: main
 Executor: Haiku 5.5 | Fits one session: 30 tool calls, 60k tokens
 
 ## 1. Objective
@@ -65,7 +65,7 @@ No other file may change.
    var ErrBadAttempt = errors.New("reading: attempt out of range")
 
    func LoadDocumentForRead(ctx context.Context, tx *db.TenantTx, documentID string) (DocumentForRead, bool, error)
-   func SetDocumentStatus(ctx context.Context, tx *db.TenantTx, documentID string, status dbenum.DocumentStatus) error
+   func SetDocumentStatus(ctx context.Context, tx *db.TenantTx, documentID string, status enums.DocumentStatus) error
    func RecordFailedRead(ctx context.Context, tx *db.TenantTx, f FailedRead) error
    ```
    `LoadDocumentForRead`: one query as the TS join plus `and d.org_id = $2`; ok=false for a non-UUID id or no row. `SetDocumentStatus`: only `DocumentStatusExtracting` or `DocumentStatusFailed`, else `ErrBadStatus`; `update documents set status = $1::document_status where id = $2 and org_id = $3`. `RecordFailedRead`: validate, insert the run (`stage 'extract'`, `method 'llm'`, `ok false`), then if `Final` the status update; both in the caller's transaction.

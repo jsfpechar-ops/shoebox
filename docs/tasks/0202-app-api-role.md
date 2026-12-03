@@ -74,7 +74,7 @@ No other file may change.
    grant authenticated to app_api;
    grant anon to app_api;
    ```
-2. Journal: append `{ "idx": 9, "version": "7", "when": 1760745600009, "tag": "0020_app_api", "breakpoints": true }` (same formatting as the other entries). Run `pnpm --filter @shoebox/db exec drizzle-kit check 2>&1 | tail -5`.
+2. Journal: append after the **current** last entry `{ "idx": <last idx + 1>, "version": "7", "when": <last when + 1>, "tag": "0020_app_api", "breakpoints": true }` (same formatting; at this base that is idx 9, when 1760745600009, but another brief such as 0241 may have added an entry first). Run `pnpm --filter @shoebox/db exec drizzle-kit check 2>&1 | tail -5`.
 3. Create `app-api.db.test.ts` with these cases (API URL = `process.env.API_DATABASE_URL ?? ` DATABASE_URL with user `app_api` and no password, as `workerUrlFrom` does):
    - `creates role app_api with login, noinherit, no BYPASSRLS, not superuser` (pg_roles as the app_worker test).
    - `app_api is a member of exactly anon and authenticated`: `select r.rolname from pg_auth_members m join pg_roles r on r.oid = m.roleid join pg_roles u on u.oid = m.member where u.rolname = 'app_api' order by 1` → `['anon', 'authenticated']`.
