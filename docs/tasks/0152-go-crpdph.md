@@ -46,6 +46,7 @@ import (
 
 type Node struct {
 	Name     string
+	Space    string // namespace URI of the element (empty when none)
 	Attr     map[string]string
 	Children []*Node
 	Text     string
@@ -70,7 +71,7 @@ func Parse(r io.Reader) (*Node, error) {
 		}
 		switch t := tok.(type) {
 		case xml.StartElement:
-			n := &Node{Name: t.Name.Local, Attr: map[string]string{}}
+			n := &Node{Name: t.Name.Local, Space: t.Name.Space, Attr: map[string]string{}}
 			for _, a := range t.Attr {
 				n.Attr[a.Name.Local] = a.Value
 			}
@@ -171,7 +172,7 @@ import ("strings";"testing")
 func TestX(t *testing.T){
  n,err:=Parse(strings.NewReader(`<?xml version="1.0"?><a:E xmlns:a="u" v="1"><a:s dic="5"><a:u c="9"/><k> x </k></a:s><a:s/></a:E>`))
  if err!=nil{t.Fatal(err)}
- if n.Name!="E"||n.Val("v")!="1"||len(n.Kids("s"))!=2||n.Find("s","u").Val("c")!="9"||n.Find("s").Val("k")!="x"||n.Find("s","zz")!=nil{t.Fatalf("%+v",n)}
+ if n.Name!="E"||n.Space!="u"||n.Val("v")!="1"||len(n.Kids("s"))!=2||n.Find("s","u").Val("c")!="9"||n.Find("s").Val("k")!="x"||n.Find("s","zz")!=nil{t.Fatalf("%+v",n)}
 }
 ```
    Run `cd backend && go test ./internal/xmlnode/... 2>&1 | tail -30` -> ok.
